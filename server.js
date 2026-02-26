@@ -211,5 +211,6 @@ if (require.main === module) {
     });
 }
 
-// Export untuk Vercel
+// Export untuk Vercel dan testing
 module.exports = app;
+module.exports.start = start;

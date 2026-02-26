@@ -7,9 +7,9 @@ module.exports = async (req, res) => {
     res.setHeader('Access-Control-Allow-Credentials', 'true');
     res.setHeader('Access-Control-Allow-Origin', '*');
     res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PUT,DELETE,PATCH,OPTIONS');
-    res.setHeader('Access-Control-Allow-Headers', 'Content-Type,Authorization');
-    res.setHeader('Set-Cookie', 'path=/; Secure; SameSite=Lax');
-    
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type,Authorization,Origin,Accept');
+    res.setHeader('Access-Control-Expose-Headers', 'Set-Cookie');
+
     // Handle preflight requests
     if (req.method === 'OPTIONS') {
         return res.status(200).end();
@@ -19,24 +19,25 @@ module.exports = async (req, res) => {
         // Connect to MongoDB with timeout
         await Promise.race([
             connectDB(),
-            new Promise((_, reject) => 
-                setTimeout(() => reject(new Error('MongoDB connection timeout')), 10000)
+            new Promise((_, reject) =>
+                setTimeout(() => reject(new Error('MongoDB connection timeout')), 15000)
             )
         ]);
 
         // Add request logging
-        console.log(`[Vercel] ${req.method} ${req.path}`);
+        console.log(`[Vercel] ${req.method} ${req.url}`);
 
         // Pass request to Express app
         return app(req, res);
     } catch (error) {
         console.error('[Vercel Handler Error]', error);
-        
+
         // Send proper error response
         res.status(500).json({
             sukses: false,
             pesan: 'Terjadi kesalahan server. Silakan coba lagi.',
-            error: process.env.NODE_ENV === 'development' ? error.message : undefined
+            error: process.env.NODE_ENV === 'development' ? error.message : undefined,
+            stack: process.env.NODE_ENV === 'development' ? error.stack : undefined
         });
     }
 };
